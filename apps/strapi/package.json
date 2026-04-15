@@ -1,0 +1,28 @@
+{
+  "name": "strapi",
+  "version": "4.25.1",
+  "private": true,
+  "scripts": {
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "build": "strapi build",
+    "strapi": "strapi",
+    "dev": "strapi develop"
+  },
+  "dependencies": {
+    "@strapi/plugin-graphql": "^4.25.1",
+    "@strapi/plugin-i18n": "^4.25.1",
+    "@strapi/strapi": "^4.25.1",
+    "ajv": "^8.18.0",
+    "better-sqlite3": "^9.2.2",
+    "pg": "^8.11.3",
+    "pg-connection-string": "^2.6.2"
+  },
+  "devDependencies": {
+    "@strapi/plugin-users-permissions": "^4.25.1"
+  },
+  "engines": {
+    "node": ">=18.0.0 <=20.x.x",
+    "npm": ">=9.0.0"
+  }
+}

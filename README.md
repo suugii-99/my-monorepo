@@ -1,102 +1,184 @@
-# Turborepo starter
+# Fullstack Monorepo: React Native + Strapi + Turborepo
 
-This Turborepo starter is maintained by the Turborepo core team.
+En komplett webbaserad kunskapsbank med delad kod mellan webben och mobilappen.
 
-## Using this example
+## 📋 Struktur
 
-Run the following command:
-
-```sh
-npx create-turbo@latest
+```
+my-monorepo/
+├── apps/
+│   ├── mobile/       # React Native (Expo) 📱
+│   ├── web/          # Next.js web-app 🌐
+│   └── strapi/       # Strapi backend 🗄️
+├── packages/
+│   ├── shared/       # Delad kod, typer, API-funktioner 🔗
+│   ├── ui/           # Delad UI-komponenter
+│   ├── eslint-config/
+│   └── typescript-config/
+└── turbo.json
 ```
 
-## What's inside?
+## 🚀 Snabbstart
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+### 1. Installera dependencies
+```bash
+npm install
 ```
 
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-npm dlx turbo build
-npm exec turbo build
+### 2. Starta alla projekt samtidigt
+```bash
+npm run dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Detta startar:
+- **Strapi Backend**: http://localhost:1337/admin
+- **Web-app**: http://localhost:3000
+- **Mobile**: Expo DevTools (localhost:8081)
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## 📱 React Native App (Expo)
 
-```sh
-turbo build --filter=docs
+**Plats**: `apps/mobile/`
+
+### Installera och starta
+```bash
+cd apps/mobile
+npm install
+npm start
 ```
 
-Without global `turbo`:
+**Funktioner**:
+- Hämtar artiklar från Strapi-backend
+- Använder delad typdefinition från `@shared/types`
+- Läser artiklar på appens huvudsida
 
-```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
+**Konfigurera API-URL**: Redigera `App.tsx` och ändra `API_URL` till din lokala IP (t.ex. `http://192.168.1.100:1337`)
+
+## 🌐 Web-app (Next.js)
+
+**Plats**: `apps/web/`
+
+### Tillgängliga sidor
+- `/` - Hem
+- `/articles` - Artiklar från Strapi i ett grid-format
+
+**Funktioner**:
+- Grid-layout för artiklar
+- Använder samma typer som mobilappen
+- Server-side och client-side rendering möjligt
+
+## 🗄️ Backend (Strapi)
+
+**Plats**: `apps/strapi/`
+
+### Installation
+```bash
+cd apps/strapi
+npm install
+npm run develop
 ```
 
-### Develop
+### Admin-panel
+- URL: http://localhost:1337/admin
+- Skapa en användare och logga in
+- Gå till "Articles" för att skapa artiklar
 
-To develop all apps and packages, run the following command:
+### API-endpoints
+- `GET /api/articles` - Hämta alla artiklar
+- `GET /api/articles/:id` - Hämta en artikel
+- `POST /api/articles` - Skapa artikel
+- `PUT /api/articles/:id` - Uppdatera artikel
+- `DELETE /api/articles/:id` - Radera artikel
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## 🔗 Delad kod (`@shared/types`)
 
-```sh
-cd my-turborepo
-turbo dev
+**Plats**: `packages/shared/`
+
+### Exempel: Importera från delad kod
+
+```typescript
+// I React Native eller Next.js
+import { Article, fetchArticles } from '@shared/types';
+
+const articles = await fetchArticles('http://localhost:1337');
 ```
 
-Without global `turbo`, use your package manager:
+### Vad är delat
+- **Types**: `Article`, `ArticlesResponse`
+- **API-funktioner**: `fetchArticles()`, `fetchArticleBySlug()`
+- **Konstanter**: `STRAPI_API_URL`
 
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
+## 📦 Turborepo Commands
+
+```bash
+# Starta alla projekt
+npm run dev
+
+# Bygga alla projekt
+npm run build
+
+# Lint all
+npm run lint
+
+# Typecheck
+npm run check-types
+
+# Format alla filer
+npm run format
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## 🔧 Configureringstips
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+### Ändra Strapi CORS
+Redigera `apps/strapi/config/middlewares.js` och lägg till din appserver-URL:
 
-```sh
-turbo dev --filter=web
+```javascript
+origin: [
+  'http://localhost:3000',
+  'http://localhost:8081',
+  'http://192.168.1.100:*',
+  '*'
+]
 ```
 
-Without global `turbo`:
+### Ändra Strapi Database
+Strapi använder SQLite som standard (`better-sqlite3`). För att byta to PostgreSQL, uppdatera:
+1. `apps/strapi/config/database.js`
+2. `.env`-filen
+
+## 📚 Lär dig mer
+
+- [Turborepo Docs](https://turborepo.com/docs)
+- [Next.js Docs](https://nextjs.org/docs)
+- [React Native Docs](https://reactnative.dev/docs)
+- [Strapi Documentation](https://docs.strapi.io)
+- [Expo Docs](https://docs.expo.dev)
+
+## 🎯 Nästa steg
+
+1. **Lägg till fler API-endpoints** - Expandera Strapi med egna content types
+2. **Dela UI-komponenter** - Flytta React-komponenter till `packages/ui`
+3. **Add Authentication** - Implementera login med JWT
+4. **Database** - Byt från SQLite till PostgreSQL för produktion
+5. **Deploy** - Deployera till Vercel (web), EAS (mobile), Heroku/Render (Strapi)
+
+## 📝 Skapa första artikeln
+
+1. Gå till http://localhost:1337/admin
+2. Navigera till "Articles"
+3. Klicka "Create new entry"
+4. Fyll i:
+   - **Title**: Din artikel titel
+   - **Content**: Artikelns innehål
+   - **Excerpt**: En kort sammanfattning
+   - **Author**: Författare namn
+5. Klicka "Save"
+6. Gå tillbaka och klicka "Publish" för att publicera
+
+Snart bör artikeln visas på både webben (`/articles`) och mobilappen!
+
+---
+
+**Tips**: Du kan använda samma monorepo-struktur för att dela hooks, utilities, och komponenter mellan alla appar. Använd `packages/shared` för all delad logik!
 
 ```sh
 npx turbo dev --filter=web
